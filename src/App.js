@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import NavBar from './components/view/NavBar';
 import Footer from './components/view/Footer';
-import Theme, { ThemeConfig } from './Theme'
+import Theme, { accents, ThemeConfig } from './Theme'
 import styled from 'styled-components';
 import Content from './components/layout/Content';
 
@@ -22,7 +22,6 @@ class App extends Component {
     super(props);
 
     this.state = {
-      colors: ['blue', 'green'],
       colorIndex: 0,
     };
 
@@ -32,22 +31,19 @@ class App extends Component {
   }
 
   changeColor() {
-    let { colors, colorIndex } = this.state;
-    colorIndex = (colorIndex + 1) % colors.length;
-    ThemeConfig.colors.current = ThemeConfig.colors[colors[colorIndex]];
-    this.setState({ colorIndex });
+    this.setState(({ colorIndex }) => ({ colorIndex: (colorIndex + 1) % accents.length }));
   }
 
   render() {
     return (
-      <Theme>
+      <Theme accent={accents[this.state.colorIndex]}>
         <BrowserRouter>
           <Container className="app">
             <NavBar/>
 
             <Content />
 
-            <Footer colorChange={this.changeColor} />
+            <Footer colorChange={this.changeColor} accentName={accents[this.state.colorIndex].name} />
           </Container>
         </BrowserRouter>
       </Theme>

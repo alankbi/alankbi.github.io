@@ -15,13 +15,18 @@ export const PhotoShell = styled.main`
   }
   @media (max-width: 600px) { padding-top: 26px; }
 `;
+export const IndexShell = styled(PhotoShell)`
+  padding-top: 128px;
+  @media (max-width: 600px) { padding-top: 57px; }
+`;
+
 export const Eyebrow = styled.p`
   margin: 0 0 18px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .19em;
   text-transform: uppercase;
-  color: #777;
+  color: ${({ theme }) => theme.colors.current};
 `;
 export const PageHeading = styled.h1`
   font-size: clamp(38px, 5vw, 64px);
@@ -31,7 +36,7 @@ export const PageHeading = styled.h1`
   margin: 0 0 18px;
 `;
 export const Description = styled.p`
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.7;
   color: #777;
   margin: 0;

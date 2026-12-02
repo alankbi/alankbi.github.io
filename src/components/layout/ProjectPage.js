@@ -1,58 +1,47 @@
 import React from 'react';
-import { HeaderText, NormalText, TitleText } from '../view/Text';
-import { ProjectLink } from '../view/Link';
-import { BasePageContainer, CenteredContainer, HeaderContainer, LeftAlignedContainer } from '../view/Container';
-import { Row, Column } from '../view/Grid';
-import { SquareImage } from '../view/Image';
-import Projects from '../../data/Projects';
-import NotFound from './NotFound'
-import { withTheme } from 'styled-components';
 import { useParams } from 'react-router-dom';
-import Tag from '../view/Tag';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLink } from '@fortawesome/free-solid-svg-icons'
+import styled from 'styled-components';
+import projects from '../../data/Projects';
+import { BackLink, IndexShell, PageHeading } from '../photos/PhotoStyles';
+import NotFound from './NotFound';
 
-function ProjectPage(props) {
-  const params = useParams();
-  let project = null;
-  if (params.project in Projects) {
-    project = Projects[params.project];
-  } else {
-    return <NotFound/>;
+const Detail = styled.article`
+  display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 2fr);
+  gap: clamp(32px, 6vw, 96px); align-items: start;
+  figure {
+    margin: 0; background: ${({theme}) => theme.colors.white}; aspect-ratio: 5 / 4;
+    display: grid; place-items: center;
+    box-shadow: ${({theme}) => theme.gradients.logoShadow};
   }
+  img { width: 50%; height: 52%; object-fit: contain; }
+  p { margin: 22px 0; max-width: 58ch; line-height: 1.75; font-size: 16px; }
+  small { display: block; color: ${({theme}) => theme.colors.current}; font-size: 12px; letter-spacing: .04em; }
+  a { color: inherit; font-size: 14px; text-decoration: none; }
+  a:hover { color: ${({theme}) => theme.colors.current}; }
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr; gap: 24px;
+    figure { width: 96px; }
+  }
+`;
 
+export default function ProjectPage() {
+  const { project: id } = useParams();
+  if (!Object.prototype.hasOwnProperty.call(projects, id)) return <NotFound />;
+  const project = projects[id];
   return (
-    <BasePageContainer className="project-page">
-      <HeaderContainer margin={"55px"}>
-        <ProjectLink href={project.link} target={"_blank"}>
-          <HeaderText color={props.theme.colors.current}>{project.title}</HeaderText>
-        </ProjectLink>
-        <FontAwesomeIcon icon={ faLink } style={{verticalAlign: "super", marginLeft: "10px"}}/>
-      </HeaderContainer>
-
-      <CenteredContainer>
-        <Row style={{marginTop: "20px"}}>
-          <Column>
-            <SquareImage src={project.image} alt={project.title} />
-          </Column>
-
-          <Column style={{padding: "0px 40px"}}>
-            <LeftAlignedContainer className="project-info">
-              <TitleText>Description</TitleText>
-              <NormalText>{project.longdescription ? project.longdescription : project.description}</NormalText>
-
-              {project.tags &&
-                <div>
-                  <TitleText>Tags</TitleText>
-                  {project.tags.map((tag) => <Tag key={tag} tag={tag}/>)}
-                </div>
-              }
-            </LeftAlignedContainer>
-          </Column>
-        </Row>
-      </CenteredContainer>
-    </BasePageContainer>
+    <IndexShell>
+      <BackLink to="/software">← All software</BackLink>
+      <Detail>
+        <figure><img src={project.image} alt="" /></figure>
+        <div>
+          <PageHeading>{project.title}</PageHeading>
+          <small>{project.tags.join(' · ')}</small>
+          <p>{project.longdescription || project.description}</p>
+          {project.link && project.link !== '/' && (
+            <a href={project.link} target="_blank" rel="noopener noreferrer">{project.title} ↗</a>
+          )}
+        </div>
+      </Detail>
+    </IndexShell>
   );
 }
-
-export default withTheme(ProjectPage);

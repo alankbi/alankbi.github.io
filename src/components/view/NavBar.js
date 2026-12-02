@@ -11,25 +11,25 @@ const Absolute = styled.div`
   right: 0;
   height: 50px;
   padding: 10px;
-  text-align: center;
+  nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
 `;
 
 const LeftHeader = styled(NavbarLink)`
-  float: left;
+  grid-area: 1 / 1; justify-self: start;
   margin-left: 50px;
   @media (max-width: 600px) { margin-left: 12px; }
   font-size: ${ ({ theme: { fontSizes } }) => fontSizes.navbar };
 `;
 
 const RightHeader = styled(NavbarLink)`
-  float: right;
+  grid-area: 1 / 3; justify-self: end;
   margin-right: 50px;
   @media (max-width: 600px) { margin-right: 12px; }
   font-size: ${ ({ theme: { fontSizes } }) => fontSizes.navbar };
 `;
 
 const CenterHeader = styled(NavbarLink)`
-  display: inline-block;
+  grid-area: 1 / 2;
   margin: 0 auto;
   margin-top: -2px;
   font-weight: 700;
@@ -45,16 +45,13 @@ const NavBar = withRouter(function (props) {
         <LeftHeader to="/photos" active={url.startsWith("/photos") ? 1 : undefined}>
           Photos
         </LeftHeader>
-        <RightHeader to="/about" active={url.startsWith("/about") ? 1 : undefined}>
-          About
+        <RightHeader to="/software" active={url.startsWith("/software") ? 1 : undefined}>
+          Software
         </RightHeader>
-        <CenterHeader to="/" active={url === "/" ? 1 : undefined}>
+        {url !== "/" && <CenterHeader to="/">
           ALAN BI
-        </CenterHeader>
+        </CenterHeader>}
       </nav>
-      <div style={{clear: "both"}}>
-
-      </div>
     </Absolute>
   );
 });

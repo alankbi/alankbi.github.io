@@ -36,9 +36,7 @@ const ColorButton = styled.button`
 
   @media (max-width: 600px) { margin-left: 0; }
   
-  &:focus {
-    outline:0;
-  }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 `;
 
 const SocialFooter = styled.div`
@@ -70,7 +68,7 @@ const SocialFooter = styled.div`
 function NavBar(props) {
   return (
     <BottomPosition className="footer">
-      <ColorButton onClick={props.colorChange} />
+      <ColorButton onClick={props.colorChange} aria-label={`Change accent color (currently ${props.accentName})`} title={`Accent: ${props.accentName}. Click to change.`} />
 
       <SocialFooter><Social/></SocialFooter>
     </BottomPosition>

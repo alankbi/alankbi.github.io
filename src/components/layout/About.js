@@ -31,13 +31,13 @@ function About() {
             <LeftAlignedContainer>
               <TitleText>About Me</TitleText>
               <NormalText>I’m a Duke University '23 alum who studied computer science and statistics.
-                My passion for tech ranges from <UnderlinedLink to={"/projects/codejoust"}>web dev</UnderlinedLink> to&nbsp;
-                <UnderlinedLink to={"/projects/detecto"}>machine learning</UnderlinedLink> to&nbsp;
-                <UnderlinedLink to={"/projects/hackduke"}>social good.</UnderlinedLink>
+                My passion for tech ranges from <UnderlinedLink to={"/software/codejoust"}>web dev</UnderlinedLink> to&nbsp;
+                <UnderlinedLink to={"/software/detecto"}>machine learning</UnderlinedLink> to&nbsp;
+                <UnderlinedLink to={"/software/hackduke"}>social good.</UnderlinedLink>
               </NormalText>
 
               <NormalText>Currently, I am a software engineer at{' '}
-                <UnderlinedLink to={"/projects/optiver"}>Optiver</UnderlinedLink> living in Chicago. In my free
+                <UnderlinedLink to={"/software/optiver"}>Optiver</UnderlinedLink> living in Chicago. In my free
                 time, I enjoy playing ping pong, watching sports, taking photos, and hanging out with friends.
               </NormalText>
 

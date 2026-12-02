@@ -126,7 +126,7 @@ export default {
     tags: ['work', 'leadership', 'social-good'],
   },
   expedia: {
-    title: 'Expedia Group',
+    title: 'Expedia',
     description: 'Interned on the Air Experience Team as a full-stack developer.',
     longdescription: 'The summer of 2018, I was a SWE intern in Expedia\'s high school ' +
         'apprenticeship program within their Bellevue and Seattle offices. Over the course of ' +

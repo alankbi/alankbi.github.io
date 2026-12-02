@@ -20,7 +20,7 @@ const Caption = styled.div`
   padding: 12px 0 4px;
   color: #888; font-size: 11px; letter-spacing: .08em; line-height: 1.6;
   h2 { font: inherit; margin: 0; }
-  span { white-space: nowrap; }
+  span { white-space: nowrap; color: ${({ theme }) => theme.colors.current}; }
 `;
 
 // Cloudinary delivers covers between square and 5:4 landscape.
