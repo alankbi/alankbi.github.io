@@ -9,15 +9,15 @@ function Social(props) {
   const color = props.color ? props.color : undefined;
   return (
     <div>
-      <UnstyledLink href={"mailto:alan.bi326@gmail.com"} color={color} target={"_blank"}>
+      <UnstyledLink aria-label="Email" href={"mailto:alan.bi326@gmail.com"} color={color} target={"_blank"}>
         <FontAwesomeIcon icon={faEnvelope}/>
       </UnstyledLink>
-      <UnstyledLink href={"https://github.com/alankbi"} color={color} target={"_blank"}>
+      <UnstyledLink aria-label="GitHub" href={"https://github.com/alankbi"} color={color} target={"_blank"}>
         <FontAwesomeIcon icon={faGithub}/>
       </UnstyledLink>
-      <UnstyledLink href={"https://twitter.com/alankbi"} color={color} target={"_blank"}>
+      {props.includeTwitter && <UnstyledLink aria-label="Twitter" href={"https://twitter.com/alankbi"} color={color} target={"_blank"}>
         <FontAwesomeIcon icon={faTwitter}/>
-      </UnstyledLink>
+      </UnstyledLink>}
     </div>
   );
 }

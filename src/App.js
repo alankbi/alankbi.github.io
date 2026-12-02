@@ -1,11 +1,13 @@
 import React, { Component } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, Route, Switch } from 'react-router-dom';
 import NavBar from './components/view/NavBar';
 import Footer from './components/view/Footer';
 import Theme, { accents, ThemeConfig } from './Theme'
 import styled from 'styled-components';
 import Content from './components/layout/Content';
 
+
+const Archive = React.lazy(() => import('./archive/v1/Archive'));
 
 const Container = styled.div`
   font-family: ${ ({ theme }) => theme.font };
@@ -39,9 +41,12 @@ class App extends Component {
       <Theme accent={accents[this.state.colorIndex]}>
         <BrowserRouter>
           <Container className="app">
-            <NavBar/>
-
-            <Content />
+            <Switch>
+              <Route path="/v1" render={props => (
+                <React.Suspense fallback={null}><Archive {...props} /></React.Suspense>
+              )} />
+              <Route render={() => <><NavBar /><Content /></>} />
+            </Switch>
 
             <Footer colorChange={this.changeColor} accentName={accents[this.state.colorIndex].name} />
           </Container>

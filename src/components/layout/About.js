@@ -42,7 +42,7 @@ function About() {
               </NormalText>
 
               <TitleText>Contact</TitleText>
-              <SocialButtons><Social/></SocialButtons>
+              <SocialButtons><Social includeTwitter /></SocialButtons>
             </LeftAlignedContainer>
           </Column>
         </Row>
