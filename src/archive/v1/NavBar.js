@@ -1,7 +1,8 @@
 import React from 'react';
 import styled from 'styled-components'
 import { NavbarLink } from './Link';
-import { withRouter } from 'react-router-dom';
+import * as routes from './routes';
+import { matchPath, withRouter } from 'react-router-dom';
 
 
 const Absolute = styled.div`
@@ -42,13 +43,13 @@ const NavBar = withRouter(function (props) {
   return (
     <Absolute className="navbar">
       <nav>
-        <LeftHeader to="/photos">
+        <LeftHeader to={routes.photos} active={matchPath(url, routes.photos) ? 1 : undefined}>
           Photos
         </LeftHeader>
-        <RightHeader to="/v1/about" active={url.startsWith("/v1/about") ? 1 : undefined}>
+        <RightHeader to={routes.about} active={matchPath(url, routes.about) ? 1 : undefined}>
           About
         </RightHeader>
-        <CenterHeader to="/v1" active={/^\/v1(?:\/projects)?\/?$/.test(url) ? 1 : undefined}>
+        <CenterHeader to={routes.home} active={matchPath(url, { path: [routes.home, routes.projects], exact: true }) ? 1 : undefined}>
           ALAN BI
         </CenterHeader>
       </nav>

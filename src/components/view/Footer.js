@@ -5,6 +5,8 @@ import { UnstyledLink } from './Link';
 
 const BottomPosition = styled.div`
   position: fixed;
+  pointer-events: none;
+  button, a { pointer-events: auto; }
   display: flex;
   align-items: center;
   left: 0;

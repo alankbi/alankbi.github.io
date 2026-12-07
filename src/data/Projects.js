@@ -16,7 +16,7 @@ export default {
         'built a new training and inference architecture for the model using PyTorch Lightning in ' +
         'order to greatly increase model flexibility going forward.',
     image: '/assets/images/project/meta.png',
-    link: 'https://ai.facebook.com/',
+    link: 'https://ai.meta.com/',
     tags: ['work', 'intern', 'python', 'machine-learning'],
   },
   microsoft: {
@@ -39,7 +39,7 @@ export default {
         'educators, who can create custom problems and invite students to rooms for extra practice, ' +
         'review, or just a fun way to end the class.',
     image: '/assets/images/project/codejoust.png',
-    link: 'https://www.codejoust.co/',
+    link: 'https://github.com/CodeJoustHQ/main',
     tags: ['project', 'java', 'react', 'web'],
   },
   hackduke: {

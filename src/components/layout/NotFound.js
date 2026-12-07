@@ -1,17 +1,12 @@
 import React from 'react';
-import { HeaderText, NormalText } from '../view/Text';
-import { withTheme } from 'styled-components'
-import { CenteredContainer } from '../view/Container';
-import { UnderlinedLink } from '../view/Link';
+import { BackLink, Eyebrow, IndexShell, PageHeading } from '../photos/PhotoStyles';
 
-
-function Home() {
+export default function NotFound() {
   return (
-    <CenteredContainer className="not-found-page">
-      <HeaderText>Page not found</HeaderText>
-      <NormalText>Click <UnderlinedLink to={'/'}>here</UnderlinedLink> to return home.</NormalText>
-    </CenteredContainer>
+    <IndexShell>
+      <Eyebrow>404</Eyebrow>
+      <PageHeading>Page not found</PageHeading>
+      <BackLink to="/">← Back to home</BackLink>
+    </IndexShell>
   );
 }
-
-export default withTheme(Home);

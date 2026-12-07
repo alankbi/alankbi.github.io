@@ -1,11 +1,15 @@
 import React from 'react';
 import { Route, Switch } from 'react-router-dom';
 import styled from 'styled-components';
+import Fade from './Fade';
 import NavBar from './NavBar';
 import Home from './Home';
 import About from './About';
 import ProjectPage from './ProjectPage';
-import NotFound from '../../components/layout/NotFound';
+import NotFound from './NotFound';
+import Photos from './Photos';
+import PhotoCollection from './PhotoCollection';
+import * as routes from './routes';
 
 const Content = styled.main`
   display: flow-root;
@@ -15,18 +19,26 @@ const Content = styled.main`
   @media (max-width: 500px) { width: 90%; }
 `;
 
-export default function Archive({ location }) {
+function ArchivePage({ location }) {
   React.useLayoutEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  return (
+    <Switch location={location}>
+      <Route exact path={[routes.home, routes.projects]} component={Home} />
+      <Route exact path={routes.about} component={About} />
+      <Route exact path={routes.projectPath(':project')} component={ProjectPage} />
+      <Route exact path={routes.photos} component={Photos} />
+      <Route exact path={routes.collectionPath(':collectionUrl+')} component={PhotoCollection} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+export default function Archive({ location }) {
   return (
     <>
       <NavBar />
       <Content>
-        <Switch>
-          <Route exact path={['/v1', '/v1/projects']} component={Home} />
-          <Route exact path="/v1/about" component={About} />
-          <Route exact path="/v1/projects/:project" component={ProjectPage} />
-          <Route component={NotFound} />
-        </Switch>
+        <Fade identity={location.pathname}><ArchivePage location={location} /></Fade>
       </Content>
     </>
   );

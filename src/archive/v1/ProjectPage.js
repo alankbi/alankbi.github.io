@@ -4,8 +4,8 @@ import { ProjectLink } from './Link';
 import { BasePageContainer, CenteredContainer, HeaderContainer, LeftAlignedContainer } from '../../components/view/Container';
 import { Row, Column } from '../../components/view/Grid';
 import { SquareImage } from '../../components/view/Image';
-import Projects from './projects';
-import NotFound from '../../components/layout/NotFound'
+import Projects from '../../data/Projects';
+import NotFound from './NotFound'
 import { withTheme } from 'styled-components';
 import { useParams } from 'react-router-dom';
 import Tag from '../../components/view/Tag';
@@ -13,21 +13,19 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLink } from '@fortawesome/free-solid-svg-icons'
 
 function ProjectPage(props) {
-  const params = useParams();
-  let project = null;
-  if (Object.prototype.hasOwnProperty.call(Projects, params.project)) {
-    project = Projects[params.project];
-  } else {
-    return <NotFound/>;
-  }
+  const { project: id } = useParams();
+  if (!Object.prototype.hasOwnProperty.call(Projects, id)) return <NotFound />;
+  const project = Projects[id];
 
   return (
     <BasePageContainer className="project-page">
       <HeaderContainer margin={"55px"}>
-        <ProjectLink href={project.link} target={"_blank"}>
-          <HeaderText color={props.theme.colors.current}>{project.title}</HeaderText>
-        </ProjectLink>
-        <FontAwesomeIcon icon={ faLink } style={{verticalAlign: "super", marginLeft: "10px"}}/>
+        {project.link && project.link !== '/' ? <>
+          <ProjectLink href={project.link} target="_blank" rel="noopener noreferrer">
+            <HeaderText color={props.theme.colors.current}>{project.title}</HeaderText>
+          </ProjectLink>
+          <FontAwesomeIcon icon={faLink} style={{verticalAlign: "super", marginLeft: "10px"}} />
+        </> : <HeaderText>{project.title}</HeaderText>}
       </HeaderContainer>
 
       <CenteredContainer>

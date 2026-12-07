@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
 import NavBar from './components/view/NavBar';
+import { home as archiveHome } from './archive/v1/routes';
 import Footer from './components/view/Footer';
 import Theme, { accents, ThemeConfig } from './Theme'
 import styled from 'styled-components';
@@ -42,7 +43,7 @@ class App extends Component {
         <BrowserRouter>
           <Container className="app">
             <Switch>
-              <Route path="/v1" render={props => (
+              <Route path={archiveHome} render={props => (
                 <React.Suspense fallback={null}><Archive {...props} /></React.Suspense>
               )} />
               <Route render={() => <><NavBar /><Content /></>} />

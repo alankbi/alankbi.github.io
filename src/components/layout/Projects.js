@@ -44,6 +44,11 @@ const Gallery = styled(List)`
   li, li:last-child { border: 0; }
   a { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 0; }
   img { background: white; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 5 / 4; padding: 19% 26%; box-shadow: ${({theme}) => theme.gradients.logoShadow}; }
+  @media (hover: hover) and (pointer: fine) {
+    img { transition: filter 220ms ease; }
+    a:hover img { filter: brightness(.97); }
+  }
+  @media (prefers-reduced-motion: reduce) { img { transition: none; } }
   strong { font-size: 18px; }
   p { max-width: 38ch; }
   span { display: none; }

@@ -1,5 +1,5 @@
 import React from 'react';
-import Projects from './projects';
+import Projects from '../../data/Projects';
 import Item from './Item';
 import { HeaderText, NormalText } from '../../components/view/Text';
 import { HeaderContainer, CenteredContainer, BasePageContainer } from '../../components/view/Container';
@@ -16,7 +16,7 @@ function Home(props) {
       </HeaderContainer>
 
       <CenteredContainer>
-        {Object.keys(Projects).map((project) => <Item key={project} project={project} />)}
+        {Object.entries(Projects).map(([id, project]) => <Item key={id} id={id} project={project} />)}
       </CenteredContainer>
     </BasePageContainer>
   );

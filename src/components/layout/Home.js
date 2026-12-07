@@ -19,12 +19,12 @@ const Introduction = styled.p`
 `;
 
 const Journey = styled.div`
-  position: relative; margin: clamp(116px, 16vh, 184px) 0 0; padding-bottom: clamp(100px, 15vh, 180px);
+  position: relative; isolation: isolate; margin: clamp(116px, 16vh, 184px) 0 0; padding-bottom: clamp(100px, 15vh, 180px);
   ol { margin: 0; padding: 0; list-style: none; }
   li {
     position: relative; padding: 22px 0 clamp(32px, 4vw, 64px);
   }
-  .caption { position: relative; top: var(--offset-y, 0px); text-align: right; width: max-content; max-width: calc(var(--x) + var(--page-inset, 0px) - 16px); margin-left: var(--x); transform: translateX(-100%); }
+  .caption { position: relative; z-index: 1; top: var(--offset-y, 0px); text-align: right; width: max-content; max-width: calc(var(--x) + var(--page-inset, 0px) - 16px); margin-left: var(--x); transform: translateX(-100%); }
   li:last-child { padding-bottom: 0; }
   .waypoint { position: absolute; left: var(--x); top: var(--offset-y, 0px);
     width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%);
@@ -63,11 +63,12 @@ const Links = styled.div`
 // has two cubic control heights; their x positions divide that span in thirds.
 const desktopSpans = [
   // end x, control y, control y, end y
-  [0.17, 0.0022, -0.0032, 0.0726],
-  [0.31, 0.1350, 0.2523, 0.3625],
-  [0.55, 0.5514, 0.7191, 0.7996],
-  [0.70, 0.84991, 0.86616, 0.8800],
-  [1,    0.90768, 0.92572, 0.9390],
+  [0.125, -0.00408, 0.01279, 0.05034],
+  [0.212,  0.07648, 0.11263, 0.16312],
+  [0.31,   0.22000, 0.29507, 0.36703],
+  [0.55, 0.54326, 0.70084, 0.79187],
+  [0.70, 0.84875, 0.87965, 0.90831],
+  [1.00, 0.96565, 1.01405, 1.05772],
 ];
 
 function desktopTrail(points, width, left, pathMeasure) {
@@ -76,7 +77,8 @@ function desktopTrail(points, width, left, pathMeasure) {
   const drop = (points[points.length - 1][1] - startY) / 0.86;
   const xPixel = fraction => -8 + (width + 16) * fraction;
   const yPixel = fraction => startY + drop * fraction;
-  let path = `M -8 ${startY}`;
+  // Enter slightly higher at the left edge and ease into the first city.
+  let path = `M -8 ${yPixel(-0.022)}`;
   let startX = 0;
   for (const [endX, control1, control2, endY] of desktopSpans) {
     const third = (endX - startX) / 3;

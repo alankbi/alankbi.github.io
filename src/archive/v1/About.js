@@ -4,6 +4,7 @@ import { HeaderText, NormalText, TitleText } from '../../components/view/Text';
 import { Column, Row } from '../../components/view/Grid';
 import { SquareImage } from '../../components/view/Image';
 import { UnderlinedLink, UnstyledLink } from './Link';
+import { projectPath } from './routes';
 import Social from '../../components/view/Social';
 import styled from 'styled-components';
 
@@ -31,13 +32,13 @@ function About() {
             <LeftAlignedContainer>
               <TitleText>About Me</TitleText>
               <NormalText>I’m a Duke University '23 alum who studied computer science and statistics.
-                My passion for tech ranges from <UnderlinedLink to={"/v1/projects/codejoust"}>web dev</UnderlinedLink> to&nbsp;
-                <UnderlinedLink to={"/v1/projects/detecto"}>machine learning</UnderlinedLink> to&nbsp;
-                <UnderlinedLink to={"/v1/projects/hackduke"}>social good.</UnderlinedLink>
+                My passion for tech ranges from <UnderlinedLink to={projectPath('codejoust')}>web dev</UnderlinedLink> to&nbsp;
+                <UnderlinedLink to={projectPath('detecto')}>machine learning</UnderlinedLink> to&nbsp;
+                <UnderlinedLink to={projectPath('hackduke')}>social good.</UnderlinedLink>
               </NormalText>
 
               <NormalText>Currently, I am a software engineer at{' '}
-                <UnderlinedLink to={"/v1/projects/optiver"}>Optiver</UnderlinedLink> living in Chicago. In my free
+                <UnderlinedLink to={projectPath('optiver')}>Optiver</UnderlinedLink> living in Chicago. In my free
                 time, I enjoy playing ping pong, watching sports, taking photos, and hanging out with friends.
               </NormalText>
 
