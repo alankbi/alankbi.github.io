@@ -1,6 +1,6 @@
 (() => {
   const systems = ['sony', 'fuji'];
-  const panels = [...systems, 'portraits', 'baseline'];
+  const panels = [...systems, 'phones', 'portraits', 'baseline'];
   const grades = ['A+', 'A', 'A−', 'B+', 'B'];
   const norm = s => s.toLowerCase().replace(/[–−—]/g, '-').replace(/[^a-z0-9.+]/g, '');
   const views = {};
@@ -68,6 +68,8 @@
       if (row.hidden) { views[name].clear(); if (views[name].f.format) views[name].f.format.value = ''; views[name].render(); }
       row.querySelector('details').open = true;
       requestAnimationFrame(()=>row.scrollIntoView({block:'start'}));
+    } else if (row && id !== name) {
+      requestAnimationFrame(() => row.scrollIntoView({block:'start'}));
     } else if(location.hash) window.scrollTo(0,0);
   }
   document.addEventListener('error', event => {
