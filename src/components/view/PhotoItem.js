@@ -23,28 +23,15 @@ const Caption = styled.div`
   span { white-space: nowrap; color: ${({ theme }) => theme.colors.current}; }
 `;
 
-// Cloudinary delivers covers between square and 5:4 landscape.
-const CoverFrame = styled(ImageFrame)`
-  overflow: hidden;
-  height: 0;
-  padding-top: 100%;
-  img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center; aspect-ratio: auto; }
-`;
-
 export default function PhotoItem({ collectionUrl, index }) {
   const collection = PhotoCollections[collectionUrl];
   return (
     <Card to={'/photos/' + collectionUrl} aria-label={`${collection.title}, ${collection.content.length} photos`}>
-      <CoverFrame>
+      <ImageFrame>
         <img src={getFullUrlForCollectionCover(collection.content[0], collection.imageFolder)}
           srcSet={getPhotoSrcSet(collection.content[0], collection.imageFolder, true)} sizes={photoGridSizes}
-          onLoad={event => {
-            const image = event.currentTarget;
-            const ratio = Math.min(5 / 4, Math.max(1, image.naturalWidth / image.naturalHeight));
-            image.parentElement.style.paddingTop = `${100 / ratio}%`;
-          }}
           alt="" loading={index < 2 ? 'eager' : 'lazy'} />
-      </CoverFrame>
+      </ImageFrame>
       <Caption>
         <h2>{collection.title}</h2>
         <span>{String(collection.content.length).padStart(2, '0')} photos →</span>

@@ -20,10 +20,9 @@ export function getFullUrlForViewerImage(imageName, imageFolder, width = 2048) {
   return `${baseUrl}/c_limit,w_${width},h_${width},q_auto:good,f_auto/${imageFolder}/${imageName}`;
 }
 
-// Collection covers stay between square and 5:4 landscape. Conditional
-// Cloudinary crops retain intermediate aspect ratios and avoid client cropping.
+// Crop only landscape covers wider than 5:4. Portrait covers retain their full height.
 export function getFullUrlForCollectionCover(imageName, imageFolder, width = 800) {
-  const crop = 'if_ar_lt_1/c_crop,ar_1:1,g_center/if_end/if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end';
+  const crop = 'if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end';
   return `${baseUrl}/${crop}/c_limit,w_${width},q_auto,f_auto/${imageFolder}/${imageName}`;
 }
 

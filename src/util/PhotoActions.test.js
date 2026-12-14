@@ -34,10 +34,13 @@ test('thumbnails resize without a crop or forced aspect ratio', () => {
 });
 
 
-test('collection covers request bounded Cloudinary crops', () => {
-  const url = getFullUrlForCollectionCover('photo.jpg', 'collection');
-  expect(url).toContain('if_ar_lt_1/c_crop,ar_1:1,g_center/if_end');
-  expect(url).toContain('if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end');
+test('collection covers crop only wide landscapes at every thumbnail size', () => {
+  const coverUrl = width =>
+    `https://res.cloudinary.com/alanbi/image/upload/if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end/c_limit,w_${width},q_auto,f_auto/collection/photo.jpg`;
+  expect(getFullUrlForCollectionCover('photo.jpg', 'collection')).toBe(coverUrl(800));
+  expect(getPhotoSrcSet('photo.jpg', 'collection', true)).toBe(
+    [480, 800, 1200].map(width => `${coverUrl(width)} ${width}w`).join(', ')
+  );
 });
 
 test('includes camera model without duplicated make or empty camera fields', () => {
