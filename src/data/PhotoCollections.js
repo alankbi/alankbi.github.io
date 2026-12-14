@@ -11,12 +11,10 @@ export default {
       'DSCF0234.jpg',
       'DSCF0243.jpg',
       'DSCF0434.jpg',
-      'DSCF0494.jpg',
       'DSCF0657.jpg',
       'DSCF0680.jpg',
       'DSCF0691.jpg',
-      'DSCF0759.jpg',
-      'DSCF0832.jpg',
+      'DSCF1041.jpg',
       'DSCF1179.jpg',
       'DSCF1211.jpg',
     ]
