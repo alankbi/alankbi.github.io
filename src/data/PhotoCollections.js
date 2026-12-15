@@ -1,7 +1,7 @@
 export default {
   '2026-10/spain': {
     title: 'Spain',
-    subtitle: 'work in progress',
+    subtitle: 'Madrid · Seville · Mallorca · Barcelona',
     imageFolder: '202610_spain',
     content: [
       'DSCF0250.jpg',
