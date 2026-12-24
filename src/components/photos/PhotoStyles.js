@@ -53,5 +53,5 @@ export const BackLink = styled(Link)`
 export const ImageFrame = styled.div`
   background: #f0f0ed;
   position: relative;
-  img { width: 100%; height: auto; aspect-ratio: auto 3 / 2; display: block; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
 `;

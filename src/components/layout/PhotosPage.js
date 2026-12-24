@@ -1,17 +1,18 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useHistory, useLocation, useParams } from 'react-router-dom';
 import styled, { createGlobalStyle } from 'styled-components';
 import { readPhotoMetadata } from '../../util/PhotoMetadata';
 import PhotoCollections from '../../data/PhotoCollections';
-import { getFullUrlForImage, getFullUrlForHeaderImage, getFullUrlForViewerImage, getPhotoSrcSet, photoGridSizes } from '../../util/PhotoActions';
+import { getFullUrlForImage, getFullUrlForHeaderImage, getFullUrlForViewerImage, getPhotoRatio, getPhotoSizes, getPhotoSrcSet } from '../../util/PhotoActions';
 import NotFound from './NotFound';
-import Masonry from '../photos/Masonry';
+import Mosaic from '../photos/Mosaic';
 import { PhotoShell, BackLink, Eyebrow, PageHeading, Description, ImageFrame } from '../photos/PhotoStyles';
 
 const CollectionHeader = styled.header`
   padding: 10px 0 44px;
   p:last-child { margin-top: 12px; }
 `;
+const captionHeight = 29;
 const Tile = styled(Link)`
   display: block; padding: 0; border: 0; background: none; color: inherit;
   text-align: left; text-decoration: none; cursor: pointer; font: inherit;
@@ -20,7 +21,7 @@ const Tile = styled(Link)`
     &:hover img { opacity: .87; }
   }
   @media (prefers-reduced-motion: reduce) { img { transition: none; } }
-  > span { display: block; padding: 12px 0 4px; color: #888; font-size: 11px; letter-spacing: .08em; }
+  > span { display: block; box-sizing: border-box; height: ${captionHeight}px; padding-top: 12px; line-height: 13px; color: #888; font-size: 11px; letter-spacing: .08em; }
 `;
 const ViewerChrome = createGlobalStyle`
   .navbar, .footer { display: none; }
@@ -115,6 +116,7 @@ function Collection({ collection }) {
   const selectedName = new URLSearchParams(location.search).get('photo');
   const page = collection.content.indexOf(selectedName) + 1;
   const single = page > 0;
+  const ratios = useMemo(() => collection.content.map(name => getPhotoRatio(name, collection.imageFolder)), [collection]);
   const count = collection.content.length;
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -356,22 +358,25 @@ function Collection({ collection }) {
         <PageHeading>{collection.title}</PageHeading>
         <Description>{collection.subtitle}</Description>
       </CollectionHeader>
-      <Masonry>
-        {collection.content.map((name, index) => (
-          <Tile key={name} to={photoUrl(index + 1)} ref={element => { tiles.current[index] = element; }}
-            aria-label={`View ${collection.title}, photograph ${index + 1}`}
-            onClick={event => openFromGrid(event, index)}>
-            <ImageFrame><img src={getFullUrlForHeaderImage(name, collection.imageFolder)}
-              srcSet={getPhotoSrcSet(name, collection.imageFolder)} sizes={photoGridSizes}
-              onLoad={event => {
-                const image = event.currentTarget;
-                if (image.naturalWidth) previews.current.set(index + 1, image.currentSrc || image.src);
-              }}
-              alt="" loading={index < 3 ? 'eager' : 'lazy'} /></ImageFrame>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-          </Tile>
-        ))}
-      </Masonry>
+      <Mosaic ratios={ratios} caption={captionHeight}>
+        {(index, box) => {
+          const name = collection.content[index];
+          return (
+            <Tile to={photoUrl(index + 1)} ref={element => { tiles.current[index] = element; }}
+              aria-label={`View ${collection.title}, photograph ${index + 1}`}
+              onClick={event => openFromGrid(event, index)}>
+              <ImageFrame style={box && { height: box.height }}><img src={getFullUrlForHeaderImage(name, collection.imageFolder)}
+                srcSet={getPhotoSrcSet(name, collection.imageFolder)} sizes={getPhotoSizes(box)}
+                onLoad={event => {
+                  const image = event.currentTarget;
+                  if (image.naturalWidth) previews.current.set(index + 1, image.currentSrc || image.src);
+                }}
+                alt="" loading={index < 3 ? 'eager' : 'lazy'} /></ImageFrame>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+            </Tile>
+          );
+        }}
+      </Mosaic>
     </PhotoShell>
   );
 

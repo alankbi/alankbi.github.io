@@ -1,3 +1,5 @@
+import photoSizes from '../data/photoSizes.json';
+
 const baseUrl = 'https://res.cloudinary.com/alanbi/image/upload';
 
 export function getFullUrlForImage(imageName, imageFolder) {
@@ -9,10 +11,20 @@ export function getFullUrlForHeaderImage(imageName, imageFolder, width = 800) {
   return `${baseUrl}/c_limit,w_${width},q_auto,f_auto/${imageFolder}/${imageName}`;
 }
 
-export const photoGridSizes = '(max-width: 500px) 90vw, (max-width: 699px) 80vw, (max-width: 1124px) calc(40vw - 14px), (max-width: 1800px) calc(26.67vw - 19px), 461px';
 export function getPhotoSrcSet(imageName, imageFolder, cover = false) {
   const url = cover ? getFullUrlForCollectionCover : getFullUrlForHeaderImage;
-  return [480, 800, 1200].map(width => `${url(imageName, imageFolder, width)} ${width}w`).join(', ');
+  return [480, 800, 1200, 1600].map(width => `${url(imageName, imageFolder, width)} ${width}w`).join(', ');
+}
+
+// The grid's exact display width, so browsers choose the smallest sharp copy. 50vw is a stand-in until it is measured.
+export function getPhotoSizes(box) {
+  return box ? `${Math.ceil(box.width)}px` : '50vw';
+}
+
+// Width / height as displayed in the grids. Sizes come from `npm run photo-sizes`.
+export function getPhotoRatio(imageName, imageFolder, cover = false) {
+  const [width, height] = photoSizes[`${imageFolder}/${imageName}`] || [3, 2];
+  return cover ? Math.min(coverRatio, width / height) : width / height;
 }
 
 // Use an optimized display copy; reserve the original for explicit full-size opens.
@@ -21,6 +33,7 @@ export function getFullUrlForViewerImage(imageName, imageFolder, width = 2048) {
 }
 
 // Crop only landscape covers wider than 5:4. Portrait covers retain their full height.
+const coverRatio = 5 / 4;
 export function getFullUrlForCollectionCover(imageName, imageFolder, width = 800) {
   const crop = 'if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end';
   return `${baseUrl}/${crop}/c_limit,w_${width},q_auto,f_auto/${imageFolder}/${imageName}`;

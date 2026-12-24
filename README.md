@@ -10,3 +10,14 @@ On the `develop` branch, use `npm start` to run the code locally.
 To deploy changes to the actual website, use `npm run deploy`. 
 This will create a production build that can be deployed by GitHub Pages 
 (see [react-gh-pages](https://github.com/gitname/react-gh-pages) for more info).
+
+
+### Adding photos
+
+1. Upload the photos to their folder on Cloudinary.
+2. Add their file names to `src/data/PhotoCollections.js`.
+3. Commit the updated `src/data/photoSizes.json` along with it.
+
+The grids need each photo's dimensions, which live in that last file. `npm start` and `npm run build` 
+fill in any new photos automatically, or run `npm run photo-sizes` yourself. If you replace a photo 
+but keep its file name, run `npm run photo-sizes -- --all`.

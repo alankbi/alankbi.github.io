@@ -22,9 +22,12 @@
     "styled-components": "^5.0.1"
   },
   "scripts": {
+    "photo-sizes": "node scripts/photo-sizes.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -b master -d build",
+    "prestart": "npm run photo-sizes",
     "start": "react-scripts start",
+    "prebuild": "npm run photo-sizes",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

@@ -11,9 +11,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import PhotoCollections from '../../data/PhotoCollections';
-import { getFullUrlForCollectionCover, getPhotoSrcSet, photoGridSizes } from '../../util/PhotoActions';
+import { getFullUrlForCollectionCover, getPhotoSizes, getPhotoSrcSet } from '../../util/PhotoActions';
 import { ImageFrame } from '../photos/PhotoStyles';
 
+export const captionHeight = 0; // the caption sits on the photo
 const Card = styled(Link)`
   display: block;
   text-decoration: none;
@@ -34,32 +35,19 @@ const Caption = styled.div`
   @media (prefers-reduced-motion: reduce) { transition: none; transform: none; }
 `;
 
-// Cloudinary delivers covers between square and 5:4 landscape.
-const CoverFrame = styled(ImageFrame)`
-  overflow: hidden;
-  height: 0;
-  padding-top: 100%;
-  img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center; aspect-ratio: auto; }
-`;
-
-export default function PhotoItem({ collectionUrl, index }) {
+export default function PhotoItem({ collectionUrl, index, box }) {
   const collection = PhotoCollections[collectionUrl];
   return (
     <Card to={'/photos/' + collectionUrl} aria-label={`${collection.title}, ${collection.content.length} photos`}>
-      <CoverFrame>
+      <ImageFrame style={box && { height: box.height }}>
         <img src={getFullUrlForCollectionCover(collection.content[0], collection.imageFolder)}
-          srcSet={getPhotoSrcSet(collection.content[0], collection.imageFolder, true)} sizes={photoGridSizes}
-          onLoad={event => {
-            const image = event.currentTarget;
-            const ratio = Math.min(5 / 4, Math.max(1, image.naturalWidth / image.naturalHeight));
-            image.parentElement.style.paddingTop = `${100 / ratio}%`;
-          }}
+          srcSet={getPhotoSrcSet(collection.content[0], collection.imageFolder, true)} sizes={getPhotoSizes(box)}
           alt="" loading={index < 2 ? 'eager' : 'lazy'} />
         <Caption>
           <h2>{collection.title}</h2>
           <span>{String(collection.content.length).padStart(2, '0')} photos →</span>
         </Caption>
-      </CoverFrame>
+      </ImageFrame>
     </Card>
   );
 }

@@ -39,7 +39,7 @@ test('collection covers crop only wide landscapes at every thumbnail size', () =
     `https://res.cloudinary.com/alanbi/image/upload/if_ar_gt_1.25/c_crop,ar_5:4,h_ih,g_center/if_end/c_limit,w_${width},q_auto,f_auto/collection/photo.jpg`;
   expect(getFullUrlForCollectionCover('photo.jpg', 'collection')).toBe(coverUrl(800));
   expect(getPhotoSrcSet('photo.jpg', 'collection', true)).toBe(
-    [480, 800, 1200].map(width => `${coverUrl(width)} ${width}w`).join(', ')
+    [480, 800, 1200, 1600].map(width => `${coverUrl(width)} ${width}w`).join(', ')
   );
 });
 
@@ -50,8 +50,8 @@ test('includes camera model without duplicated make or empty camera fields', () 
   expect(getMetadataStringFromExif({ Make: 'Apple', Model: 'iPhone 14 Pro' })).toBe('iPhone 14 Pro');
 });
 
-test('viewer images are optimized and capped; thumbnail srcsets have only three shared widths', () => {
+test('viewer images are optimized and capped; thumbnail srcsets have only four shared widths', () => {
  expect(getFullUrlForViewerImage('a.jpg','album')).toContain('c_limit,w_2048,h_2048,q_auto:good,f_auto');
  expect(getFullUrlForViewerImage('a.jpg','album',1280)).toContain('w_1280,h_1280');
- expect(getPhotoSrcSet('a.jpg','album').match(/\d+w(?=,|$)/g)).toEqual(['480w','800w','1200w']);
+ expect(getPhotoSrcSet('a.jpg','album').match(/\d+w(?=,|$)/g)).toEqual(['480w','800w','1200w','1600w']);
 });
