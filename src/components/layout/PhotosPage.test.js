@@ -22,10 +22,10 @@ test('opens as a grid regardless of old preferences; stable image links return t
   sessionStorage.setItem('photo-view', 'story');
   const page = open();
   expect(page.queryByText('Single')).toBeNull();
-  expect(page.getByLabelText('View China, photograph 3').getAttribute('href')).toBe(base + '?photo=DSCF9488.jpg');
+  expect(page.getByLabelText('View China, photograph 3').getAttribute('href')).toBe(base + '?photo=DSCF9517.jpg');
   fireEvent.click(page.getByLabelText('View China, photograph 3'));
-  expect(page.getByAltText('China, photograph 3').getAttribute('src')).toContain('DSCF9488.jpg');
-  expect(page.getByText('03 / 08')).toBeTruthy();
+  expect(page.getByAltText('China, photograph 3').getAttribute('src')).toContain('DSCF9517.jpg');
+  expect(page.getByText('03 / 11')).toBeTruthy();
   await wait(() => expect(page.getByText(/48 mm/)).toBeTruthy());
   fireEvent.click(page.getByText('← Back to China'));
   expect(page.history.location.pathname).toBe(base);
@@ -35,15 +35,15 @@ test('opens as a grid regardless of old preferences; stable image links return t
 });
 
 test('direct photo URLs work; arrows update the URL; browser Back returns to the grid', async () => {
-  const direct = open(base + '?photo=DSCF9488.jpg');
-  expect(direct.getByText('03 / 08')).toBeTruthy();
+  const direct = open(base + '?photo=DSCF9517.jpg');
+  expect(direct.getByText('03 / 11')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
   direct.unmount();
   const page = open();
   fireEvent.click(page.getByLabelText('View China, photograph 3'));
   fireEvent.click(page.getByLabelText('Next photograph'));
-  expect(page.history.location.search).toBe('?photo=DSCF9709.jpg');
-  expect(page.getByText('04 / 08')).toBeTruthy();
+  expect(page.history.location.search).toBe('?photo=DSCF9732.jpg');
+  expect(page.getByText('04 / 11')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
   act(() => { page.history.goBack(); });
   expect(page.history.location.search).toBe('');
@@ -51,13 +51,13 @@ test('direct photo URLs work; arrows update the URL; browser Back returns to the
 });
 
 test('keyboard clamps at collection ends; Escape returns to grid and frees scrolling', async () => {
-  const page = open(base + '?photo=IMG_9707.jpg');
+  const page = open(base + '?photo=DSCF9488.jpg');
   fireEvent.keyDown(window, { key: 'ArrowLeft' });
-  expect(page.getByText('01 / 08')).toBeTruthy();
+  expect(page.getByText('01 / 11')).toBeTruthy();
   fireEvent.keyDown(window, { key: 'End' });
-  expect(page.getByText('08 / 08')).toBeTruthy();
+  expect(page.getByText('11 / 11')).toBeTruthy();
   fireEvent.keyDown(window, { key: 'ArrowRight' });
-  expect(page.getByText('08 / 08')).toBeTruthy();
+  expect(page.getByText('11 / 11')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(document.body.style.overflow).toBe('');
@@ -67,7 +67,7 @@ test('keyboard clamps at collection ends; Escape returns to grid and frees scrol
 
 test('missing EXIF still renders the photo; invalid photo URL falls back to grid', async () => {
   readPhotoMetadata.mockResolvedValue('');
-  const page = open(base + '?photo=DSCF9732.jpg');
+  const page = open(base + '?photo=DSCF9729.jpg');
   expect(page.getByAltText('China, photograph 5')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
   expect(page.getByAltText('China, photograph 5')).toBeTruthy();
@@ -78,7 +78,7 @@ test('missing EXIF still renders the photo; invalid photo URL falls back to grid
 });
 
 test('horizontal swipes move once, while vertical swipes stay native', async () => {
-  const page = open(base + '?photo=IMG_9707.jpg');
+  const page = open(base + '?photo=DSCF9488.jpg');
   const stage = page.getByLabelText('China single photograph view');
   const touch = (x, y, identifier = 1) => ({ clientX: x, clientY: y, identifier });
   const swipe = (start, end) => {
@@ -86,48 +86,48 @@ test('horizontal swipes move once, while vertical swipes stay native', async () 
     fireEvent.touchEnd(stage, { touches: [], changedTouches: [end] });
   };
   swipe(touch(280, 200), touch(80, 200));
-  expect(page.getByText('02 / 08')).toBeTruthy();
+  expect(page.getByText('02 / 11')).toBeTruthy();
   expect(fireEvent.click(page.getByLabelText('Open China, photograph 2, at full size'))).toBe(false);
   fireEvent.touchEnd(stage, { touches: [], changedTouches: [touch(80, 200)] });
   swipe(touch(100, 100), touch(105, 108));
-  expect(page.getByText('02 / 08')).toBeTruthy();
+  expect(page.getByText('02 / 11')).toBeTruthy();
   swipe(touch(100, 300), touch(100, 100));
-  expect(page.getByText('02 / 08')).toBeTruthy();
+  expect(page.getByText('02 / 11')).toBeTruthy();
   swipe(touch(100, 200), touch(280, 200));
-  expect(page.getByText('01 / 08')).toBeTruthy();
+  expect(page.getByText('01 / 11')).toBeTruthy();
   fireEvent.touchStart(stage, { touches: [touch(100, 300)] });
   fireEvent.touchMove(stage, { touches: [touch(100, 200), touch(200, 200, 2)] });
   fireEvent.touchEnd(stage, { touches: [], changedTouches: [touch(100, 100)] });
-  expect(page.getByText('01 / 08')).toBeTruthy();
+  expect(page.getByText('01 / 11')).toBeTruthy();
   fireEvent.touchStart(stage, { touches: [touch(100, 300)] });
   fireEvent.touchCancel(stage);
   fireEvent.touchEnd(stage, { touches: [], changedTouches: [touch(100, 100)] });
-  expect(page.getByText('01 / 08')).toBeTruthy();
+  expect(page.getByText('01 / 11')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
 });
 
 
 test('native scroll updates the selected photo and URL, without consuming wheel events', async () => {
-  const page = open(base + '?photo=IMG_9707.jpg');
+  const page = open(base + '?photo=DSCF9488.jpg');
   const stage = page.getByLabelText('China single photograph view');
   Object.defineProperty(stage, 'clientHeight', { value: 600 });
   expect(fireEvent.wheel(stage, { deltaY: 90 })).toBe(true);
   stage.scrollTop = 1200;
   fireEvent.scroll(stage);
-  expect(page.getByText('03 / 08')).toBeTruthy();
-  expect(page.history.location.search).toBe('?photo=DSCF9488.jpg');
+  expect(page.getByText('03 / 11')).toBeTruthy();
+  expect(page.history.location.search).toBe('?photo=DSCF9517.jpg');
   stage.scrollTop = 600;
   fireEvent.scroll(stage);
-  expect(page.getByText('02 / 08')).toBeTruthy();
+  expect(page.getByText('02 / 11')).toBeTruthy();
   await act(async () => { await Promise.resolve(); });
 });
 
 test('rapid arrow navigation has one metadata panel and uses the latest destination', async () => {
-  const page = open(base + '?photo=IMG_9707.jpg');
+  const page = open(base + '?photo=DSCF9488.jpg');
   const stage = page.getByLabelText('China single photograph view');
   Object.defineProperty(stage, 'clientHeight', { value: 600 });
   for (let i = 0; i < 6; i += 1) fireEvent.click(page.getByLabelText('Next photograph'));
-  expect(page.getByText('07 / 08')).toBeTruthy();
+  expect(page.getByText('07 / 11')).toBeTruthy();
   expect(stage.style.scrollSnapType).toBe('none');
   expect(page.getAllByLabelText('Photo metadata').length).toBe(1);
   await act(async () => { await Promise.resolve(); });
@@ -135,7 +135,7 @@ test('rapid arrow navigation has one metadata panel and uses the latest destinat
 });
 
 test('slow scrolling fades stationary layers without showing a vertical image strip', async () => {
-  const page = open(base + '?photo=IMG_9707.jpg');
+  const page = open(base + '?photo=DSCF9488.jpg');
   const stage = page.getByLabelText('China single photograph view');
   Object.defineProperty(stage, 'clientHeight', { value: 600 });
   stage.scrollTop = 150;
@@ -164,7 +164,7 @@ test('grid uses responsive thumbnails and never starts display-size image or met
 });
 
 test('loads selected photo, then one previous and two next; prefetch never cascades', async () => {
-  const page = open(base + '?photo=DSCF9488.jpg');
+  const page = open(base + '?photo=DSCF9517.jpg');
   const displayImages = () => [...page.container.querySelectorAll('img[src*="w_2048"]')];
   expect(displayImages().length).toBe(1);
   fireEvent.load(page.getByAltText('China, photograph 3'));
@@ -214,14 +214,14 @@ test('all loaded grid thumbnails remain available when moving quickly between ph
   expect(page.container.querySelector('img[src="https://cached-thumbnail.example/5.jpg"]')).toBeTruthy();
   expect(page.container.querySelector('img[src="https://cached-thumbnail.example/6.jpg"]')).toBeTruthy();
   fireEvent.click(page.getByLabelText('Next photograph'));
-  expect(page.getByText('06 / 08')).toBeTruthy();
+  expect(page.getByText('06 / 11')).toBeTruthy();
   expect(page.container.querySelector('img[src="https://cached-thumbnail.example/6.jpg"]')).toBeTruthy();
   expect(page.getByRole('status').textContent).toBe('Loading larger photo…');
   await act(async () => { await Promise.resolve(); });
 });
 
 test('a direct middle-photo link loads previous and next two, and shows a loading status meanwhile', async () => {
-  const page = open(base + '?photo=DSCF9732.jpg');
+  const page = open(base + '?photo=DSCF9729.jpg');
   expect(page.getByRole('status').textContent).toBe('Loading photo…');
   expect(page.getByAltText('China, photograph 4').hasAttribute('src')).toBe(false);
   fireEvent.load(page.getByAltText('China, photograph 5'));
@@ -237,7 +237,7 @@ test('keyboard fade takes 450ms and wheel input cancels it immediately', async (
   const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => frames.delete(id));
   const frame = time => act(() => { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback(time)); });
   try {
-    const page = open(base + '?photo=IMG_9707.jpg');
+    const page = open(base + '?photo=DSCF9488.jpg');
     const stage = page.getByLabelText('China single photograph view');
     Object.defineProperty(stage, 'clientHeight', { value: 600 });
     fireEvent.keyDown(window, { key: 'ArrowDown' });
@@ -254,7 +254,7 @@ test('keyboard fade takes 450ms and wheel input cancels it immediately', async (
     fireEvent.keyDown(window, { key: 'ArrowDown' });
     expect(stage.style.scrollSnapType).toBe('none');
     expect(fireEvent.wheel(stage, { deltaY: 20 })).toBe(true);
-    expect(page.getByText('02 / 08')).toBeTruthy();
+    expect(page.getByText('02 / 11')).toBeTruthy();
     expect(stage.style.scrollSnapType).toBe('');
     const position = stage.scrollTop;
     frame(1500);
@@ -293,7 +293,7 @@ test('scrolling from photo 1 to photo 5 replaces its cached thumbnail with the o
 });
 
 test('a failed optimized image is identified rather than silently remaining a thumbnail', async () => {
-  const page = open(base + '?photo=DSCF9732.jpg');
+  const page = open(base + '?photo=DSCF9729.jpg');
   fireEvent.error(page.getByAltText('China, photograph 5'));
   expect(page.getByRole('status').textContent).toContain('Larger photo unavailable');
   expect(page.getByLabelText('Open China, photograph 5, at full size').getAttribute('href')).not.toContain('w_2048');

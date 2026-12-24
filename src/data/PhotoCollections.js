@@ -40,14 +40,17 @@ export default {
     subtitle: 'Visiting China for the first time in 15+ years.',
     imageFolder: '202505_china',
     content: [
-      'IMG_9707.jpg',
-      'IMG_9705.jpg',
       'DSCF9488.jpg',
-      'DSCF9709.jpg',
-      'DSCF9732.jpg',
-      'DSCF9631.jpg',
-      'DSCF9517.jpg',
       'DSCF9513.jpg',
+      'DSCF9517.jpg',
+      'DSCF9732.jpg',
+      'DSCF9729.jpg',
+      'DSCF9631.jpg',
+      'DSCF9709.jpg',
+      'DSCF9741.jpg',
+      'IMG_9704.jpg',
+      'IMG_9707.jpg',
+      'DSCF9500.jpg',
     ]
   },
   '2024-11/nyc': {
