@@ -17,9 +17,14 @@ const TALLEST = 3 / 4;
 const WIDEST = 1.91;
 export const FRAMES = [
   { id: 'original', label: 'Original' },
-  { id: '1:1', label: '1:1', ratio: 1 },
-  { id: '4:5', label: '4:5', ratio: 4 / 5 },
+  // Tallest to widest.
   { id: '3:4', label: '3:4', ratio: TALLEST },
+  { id: '4:5', label: '4:5', ratio: 4 / 5 },
+  { id: '1:1', label: '1:1', ratio: 1 },
+  { id: '5:4', label: '5:4', ratio: 5 / 4 },
+  { id: '4:3', label: '4:3', ratio: 4 / 3 },
+  { id: '3:2', label: '3:2', ratio: 3 / 2 },
+  { id: '16:9', label: '16:9', ratio: 16 / 9 },
   { id: '1.91:1', label: '1.91:1', ratio: WIDEST },
 ];
 export const centered = { x: .5, y: .5, zoom: 1 };

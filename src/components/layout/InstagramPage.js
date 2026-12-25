@@ -92,7 +92,8 @@ const Fields = styled.div`
 `;
 const Frames = styled.div`
   display: flex; flex-wrap: wrap; gap: 6px;
-  button { padding: 5px 13px; border: 1px solid ${line}; border-radius: 18px; background: #fff; font-size: 14px; }
+  button { padding: 5px 13px; border: 1px solid ${line}; border-radius: 18px; background: #fff; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; }
+  i { border: 1.5px solid currentColor; border-radius: 2px; opacity: .7; }
   button[aria-pressed='true'] { background: ${({ theme }) => theme.colors.current}; border-color: ${({ theme }) => theme.colors.current}; color: #fff; }
 `;
 const NewPost = styled.button`
@@ -289,8 +290,10 @@ function Planner({ collectionUrl, collection }) {
                 </CropEditor>
                 <Fields>
                   <Frames role="group" aria-label="Shape">
-                    {FRAMES.map(({ id, label }) => (
-                      <button key={id} type="button" aria-pressed={frameOf(post, sizeOf) === id} onClick={() => changePost(post.id, { frame: id })}>{label}</button>
+                    {FRAMES.map(({ id, label, ratio: shape }) => (
+                      <button key={id} type="button" aria-pressed={frameOf(post, sizeOf) === id} onClick={() => changePost(post.id, { frame: id })}>
+                          {shape && <i style={{ width: 14 * Math.sqrt(shape), height: 14 / Math.sqrt(shape) }} />}{label}
+                        </button>
                     ))}
                   </Frames>
                   <label>

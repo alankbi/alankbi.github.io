@@ -37,6 +37,12 @@ test('"Original" follows the first photo within the shapes Instagram accepts', (
   expect(frameRatio(newPost(['pano.jpg'], 'original'), sizeOf)).toBe(1.91);
 });
 
+test('fixed shapes run from tallest to widest, within what Instagram accepts', () => {
+  const ratios = FRAMES.slice(1).map(({ ratio }) => ratio);
+  expect(ratios).toEqual([...ratios].sort((a, b) => a - b));
+  expect([ratios[0], ratios[ratios.length - 1]]).toEqual([.75, 1.91]);
+});
+
 test('starts with nothing grouped', () => {
   const draft = startingDraft();
   expect(draft.posts.map(post => post.photos)).toEqual([[]]);
