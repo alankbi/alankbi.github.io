@@ -1,6 +1,6 @@
 import {
-  centered, cleanDraft, clampView, cropOf, frameRatio, FRAMES, fromPlan, MAX_PHOTOS, movePhoto, newPost,
-  startingDraft, toPlan, unusedPhotos, viewOf,
+  centered, cleanDraft, clampView, cropOf, frameOf, frameRatio, FRAMES, fromPlan, MAX_PHOTOS, movePhoto, movePhotos, newPost,
+  splitByShape, startingDraft, toPlan, unusedPhotos, viewOf,
 } from './InstagramPlan';
 
 const sizes = { 'tall.jpg': [4000, 6000], 'wide.jpg': [6000, 4000], 'square.jpg': [3000, 3000], 'pano.jpg': [9000, 3000], 'odd.jpg': [3702, 5159] };
@@ -32,16 +32,41 @@ test('centred crops use as much of the photo as fits', () => {
 });
 
 test('"Original" follows the first photo within the shapes Instagram accepts', () => {
-  expect(frameRatio(newPost(['wide.jpg', 'tall.jpg']), sizeOf)).toBe(1.5);
-  expect(frameRatio(newPost(['tall.jpg']), sizeOf)).toBe(.75);
-  expect(frameRatio(newPost(['pano.jpg']), sizeOf)).toBe(1.91);
+  expect(frameRatio(newPost(['wide.jpg', 'tall.jpg'], 'original'), sizeOf)).toBe(1.5);
+  expect(frameRatio(newPost(['tall.jpg'], 'original'), sizeOf)).toBe(.75);
+  expect(frameRatio(newPost(['pano.jpg'], 'original'), sizeOf)).toBe(1.91);
 });
 
-test('starts with verticals and horizontals apart, led by the cover, within the photo limit', () => {
-  const draft = startingDraft(names, sizeOf);
+test('starts with nothing grouped', () => {
+  const draft = startingDraft();
+  expect(draft.posts.map(post => post.photos)).toEqual([[]]);
+  expect(unusedPhotos(draft, names)).toEqual(names);
+});
+
+test('until a shape is chosen, it suits the photos: mixed posts are square', () => {
+  expect(frameOf(newPost(['tall.jpg', 'odd.jpg']), sizeOf)).toBe('4:5');
+  expect(frameOf(newPost(['wide.jpg', 'pano.jpg']), sizeOf)).toBe('original');
+  expect(frameOf(newPost(['tall.jpg', 'wide.jpg']), sizeOf)).toBe('1:1');
+  expect(frameOf(newPost(['tall.jpg', 'wide.jpg'], '3:4'), sizeOf)).toBe('3:4');
+});
+
+test('several photos move together in order, into existing or new posts', () => {
+  const start = { posts: [{ ...newPost(['a', 'b']), id: 'one' }], views: {} };
+  expect(movePhotos(start, ['x', 'y'], { post: 'one', index: 1 }).posts[0].photos).toEqual(['a', 'x', 'y', 'b']);
+  expect(movePhotos(start, ['x', 'y'], { post: 'new' }).posts.map(post => post.photos)).toEqual([['a', 'b'], ['x', 'y']]);
+  const many = Array.from({ length: 30 }, (_, i) => `${i}`);
+  expect(movePhotos(start, many, { post: 'one' }).posts[0].photos.length).toBe(MAX_PHOTOS);
+});
+
+const split = () => splitByShape(startingDraft(), names, sizeOf);
+
+test('splitting by shape sorts only unused photos, led by the first, within the photo limit', () => {
+  const draft = split();
   expect(draft.posts.map(post => post.photos)).toEqual([['tall.jpg', 'square.jpg', 'odd.jpg'], ['wide.jpg', 'pano.jpg']]);
-  expect(startingDraft(['wide.jpg', 'tall.jpg'], sizeOf).posts[0].photos).toEqual(['wide.jpg']);
-  const many = startingDraft(Array.from({ length: 45 }, (_, i) => `${i}`), () => [2, 3]);
+  expect(splitByShape(startingDraft(), ['wide.jpg', 'tall.jpg'], sizeOf).posts[0].photos).toEqual(['wide.jpg']);
+  const kept = splitByShape({ posts: [newPost(['wide.jpg'])], views: {} }, names, sizeOf);
+  expect(kept.posts.map(post => post.photos)).toEqual([['wide.jpg'], ['tall.jpg', 'square.jpg', 'odd.jpg'], ['pano.jpg']]);
+  const many = splitByShape(startingDraft(), Array.from({ length: 45 }, (_, i) => `${i}`), () => [2, 3]);
   expect(many.posts.map(post => post.photos.length)).toEqual([20, 20, 5]);
 });
 
@@ -63,7 +88,7 @@ test('moving photos within, between, into new and out of posts', () => {
 });
 
 test('a copied plan loads back exactly, even with chat text around it', () => {
-  const draft = startingDraft(names, sizeOf);
+  const draft = split();
   draft.posts[0] = { ...draft.posts[0], caption: 'Hello {world}\n\n#trip "quoted"', location: 'Seville, Spain', notes: 'Tag @friend' };
   draft.posts.push(newPost());
   draft.views['tall.jpg'] = { x: .45, y: .2, zoom: 1.3 };
@@ -77,7 +102,7 @@ test('a copied plan loads back exactly, even with chat text around it', () => {
 });
 
 test('loading explains what is wrong, and skips photos that left the collection', () => {
-  const plan = toPlan(startingDraft(names, sizeOf), '2026-01/trip', collection, sizeOf);
+  const plan = toPlan(split(), '2026-01/trip', collection, sizeOf);
   const load = (changes, url = '2026-01/trip') => fromPlan(JSON.stringify({ ...plan, ...changes }), url, collection, sizeOf);
   expect(() => fromPlan('hello', '2026-01/trip', collection, sizeOf)).toThrow(/complete plan/);
   expect(() => load({ type: 'x' })).toThrow(/isn't an Instagram plan/);
@@ -92,5 +117,5 @@ test('loading explains what is wrong, and skips photos that left the collection'
 test('stored drafts lose unknown and repeated photos', () => {
   const cleaned = cleanDraft({ posts: [{ photos: ['tall.jpg', 'gone.jpg'] }, { photos: ['tall.jpg', 'wide.jpg'] }] }, names);
   expect(cleaned.posts.map(post => post.photos)).toEqual([['tall.jpg'], ['wide.jpg']]);
-  expect(cleaned.posts[0].frame).toBe('original');
+  expect(cleaned.posts[0].frame).toBe('');
 });

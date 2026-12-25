@@ -30,32 +30,62 @@ const plan = async page => {
   return JSON.parse(copied);
 };
 
-test('opens with verticals and horizontals split, and copies a plan covering every photo', async () => {
+const post = (page, number) => within(page.getByLabelText(`Post ${number}`));
+const tray = page => within(page.getByLabelText('Photos'));
+// Selects photos in the tray by number, then moves them to a post number or 'New post'.
+const put = (page, numbers, to) => {
+  numbers.forEach(number => fireEvent.click(tray(page).getByLabelText(`Photograph ${number}`)));
+  const select = tray(page).getByLabelText(/^Move/);
+  const option = Array.from(select.options).find(({ textContent }) => textContent === to);
+  fireEvent.change(select, { target: { value: option.value } });
+};
+const files = made => made.posts.map(({ photos }) => photos.map(photo => photo.file));
+
+test('starts ungrouped, and posts hold whatever photos are put in them', async () => {
   const page = await open();
+  expect(tray(page).getAllByLabelText(/^Photograph/).length).toBe(all.length);
+  put(page, [2, 1, 3], 'Post 1');
+  put(page, [5], 'New post');
   const made = await plan(page);
   expect(made).toMatchObject({ type: 'instagram-plan', version: 1, account: 'snapping.bee', collection: url, imageFolder: '202505_china' });
-  expect(made.posts.length).toBe(2);
-  expect(made.posts.flatMap(post => post.photos.map(photo => photo.file)).sort()).toEqual([...all].sort());
-  made.posts.forEach(post => expect(new Set(post.photos.map(photo => photo.width > photo.height)).size).toBe(1));
+  expect(files(made)).toEqual([[all[0], all[1], all[2]], [all[4]]]);
+  expect(tray(page).getAllByLabelText(/^Photograph/).length).toBe(all.length - 4);
+});
+
+test('split by shape is one click and can be undone', async () => {
+  const page = await open();
+  fireEvent.click(page.getByText('Split by shape'));
+  const made = await plan(page);
+  expect(files(made).flat().sort()).toEqual([...all].sort());
+  made.posts.forEach(({ photos }) => expect(new Set(photos.map(photo => photo.width > photo.height)).size).toBe(1));
+});
+
+test('a post mixing verticals and horizontals starts out square', async () => {
+  const page = await open();
+  fireEvent.click(page.getByText('Split by shape'));
+  const [first, second] = files(await plan(page));
+  fireEvent.click(page.getByText('Start over'));
+  put(page, [first[0], second[0]].map(file => all.indexOf(file) + 1), 'Post 1');
+  expect((await plan(page)).posts[0]).toMatchObject({ frame: '1:1', output: { width: 1080, height: 1080 } });
 });
 
 test('captions, locations, shapes and moves reach the plan, survive a reload and load back', async () => {
   let page = await open();
-  const first = () => within(page.getByLabelText('Post 1'));
-  fireEvent.change(first().getByLabelText(/^Caption/), { target: { value: 'Shanghai\nat night' } });
-  fireEvent.change(first().getByLabelText('Location'), { target: { value: 'Shanghai, China' } });
-  fireEvent.click(first().getByText('4:5'));
-  fireEvent.change(first().getByLabelText('Move photograph 1'), { target: { value: 'new' } });
+  put(page, [1, 2, 3], 'Post 1');
+  fireEvent.click(post(page, 1).getByText('Crop & caption'));
+  fireEvent.change(post(page, 1).getByLabelText(/^Caption/), { target: { value: 'Shanghai\nat night' } });
+  fireEvent.change(post(page, 1).getByLabelText('Location'), { target: { value: 'Shanghai, China' } });
+  fireEvent.click(post(page, 1).getByText('3:4'));
+  fireEvent.change(post(page, 1).getByLabelText('Move photograph 1'), { target: { value: 'new' } });
   const made = await plan(page);
-  expect(made.posts[0]).toMatchObject({ caption: 'Shanghai\nat night', location: 'Shanghai, China', frame: '4:5', output: { width: 1080, height: 1350 } });
-  expect(made.posts[2].photos.map(photo => photo.file)).toEqual([all[0]]);
+  expect(made.posts[0]).toMatchObject({ caption: 'Shanghai\nat night', location: 'Shanghai, China', frame: '3:4', output: { width: 1080, height: 1440 } });
+  expect(files(made)).toEqual([[all[1], all[2]], [all[0]]]);
 
   page.unmount();
   page = await open();
   expect(await plan(page)).toEqual(made);
 
   fireEvent.click(page.getByText('Start over'));
-  expect((await plan(page)).posts.length).toBe(2);
   fireEvent.click(page.getByText('Load a plan'));
   fireEvent.change(page.getByLabelText('Plan to load'), { target: { value: 'here you go ' + JSON.stringify(made) } });
   fireEvent.click(page.getByText('Load pasted plan'));
@@ -65,9 +95,10 @@ test('captions, locations, shapes and moves reach the plan, survive a reload and
 
 test('deleting a post frees its photos and can be undone; bad plans change nothing', async () => {
   const page = await open();
+  put(page, [1, 2], 'Post 1');
   const before = await plan(page);
-  fireEvent.click(within(page.getByLabelText('Post 1')).getByText('Delete'));
-  expect(within(page.getByLabelText('Not used')).getAllByLabelText(/^Photograph/).length).toBe(before.posts[0].photos.length);
+  fireEvent.click(post(page, 1).getByText('Delete'));
+  expect(tray(page).getAllByLabelText(/^Photograph/).length).toBe(all.length);
   fireEvent.click(page.getByText('Undo'));
   expect(await plan(page)).toEqual(before);
   fireEvent.click(page.getByText('Load a plan'));
@@ -79,8 +110,10 @@ test('deleting a post frees its photos and can be undone; bad plans change nothi
 
 test('a caption over the limit is caught before copying', async () => {
   const page = await open();
-  fireEvent.change(within(page.getByLabelText('Post 2')).getByLabelText(/^Caption/), { target: { value: 'x'.repeat(2201) } });
+  put(page, [1], 'Post 1');
+  fireEvent.click(post(page, 1).getByText('Crop & caption'));
+  fireEvent.change(post(page, 1).getByLabelText(/^Caption/), { target: { value: 'x'.repeat(2201) } });
   fireEvent.click(page.getByText('Copy plan'));
-  expect(page.getByText(/caption for post 2 is over/)).toBeTruthy();
+  expect(page.getByText(/caption for post 1 is over/)).toBeTruthy();
   expect(copied).toBeNull();
 });

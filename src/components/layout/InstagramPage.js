@@ -4,8 +4,8 @@ import styled, { createGlobalStyle } from 'styled-components';
 import PhotoCollections from '../../data/PhotoCollections';
 import { getPhotoSize } from '../../util/PhotoActions';
 import {
-  ACCOUNT, CAPTION_LIMIT, cleanDraft, cropOf, frameRatio, FRAMES, fromPlan, MAX_PHOTOS, movePhoto, newPost,
-  startingDraft, toPlan, unusedPhotos,
+  ACCOUNT, CAPTION_LIMIT, cleanDraft, cropOf, frameOf, frameRatio, FRAMES, fromPlan, MAX_PHOTOS, movePhotos, newPost,
+  splitByShape, startingDraft, toPlan, unusedPhotos,
 } from '../../util/InstagramPlan';
 import { BackLink } from '../photos/PhotoStyles';
 import CropEditor, { editorWidth } from '../instagram/CropEditor';
@@ -58,9 +58,12 @@ const Section = styled.section`
   &[data-over='true'] { background: #f1f4f2; box-shadow: -12px 0 #f1f4f2, 12px 0 #f1f4f2; }
   > header { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
   h2 { font-size: 17px; font-weight: 500; margin: 0; }
-  header small { color: #888; font-size: 14px; flex: 1; }
+  h2, header button { white-space: nowrap; }
+  header small { color: #888; font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 600px) { > header { flex-wrap: wrap; gap: 2px 16px; } header small { flex: 1 1 60%; } }
 `;
 const Columns = styled.div`
+  margin-top: 22px;
   display: grid; grid-template-columns: ${editorWidth}px minmax(0, 1fr); gap: 36px; align-items: start;
   @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); gap: 20px; > :first-child { width: 100%; max-width: ${editorWidth}px; margin: 0 auto; } }
 `;
@@ -80,7 +83,7 @@ const Thumb = styled.button`
   &[data-marker='after']::after { right: -6px; }
 `;
 const Fields = styled.div`
-  display: grid; gap: 14px; margin-top: 22px;
+  display: grid; gap: 14px;
   label { display: block; }
   label > span { display: flex; justify-content: space-between; font-size: 13px; color: #777; margin-bottom: 4px; }
   label > span em { font-style: normal; }
@@ -99,6 +102,7 @@ const NewPost = styled.button`
 const Ghost = styled.div`
   position: fixed; z-index: 40; top: 0; left: 0; pointer-events: none; opacity: .92;
   box-shadow: 0 8px 26px rgba(0, 0, 0, .28);
+  b { position: absolute; top: -10px; right: -10px; min-width: 24px; height: 24px; border-radius: 12px; text-align: center; font: 600 13px/24px inherit; color: #fff; background: ${({ theme }) => theme.colors.current}; }
 `;
 
 const count = number => `${number} photo${number === 1 ? '' : 's'}`;
@@ -114,9 +118,12 @@ function Planner({ collectionUrl, collection }) {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (saved) return cleanDraft(saved, names);
     } catch (error) { /* Storage is optional, and a broken draft shouldn't lock the page. */ }
-    return startingDraft(names, sizeOf);
+    return startingDraft();
   });
-  const [selected, setSelected] = useState({});
+  // The post being cropped and captioned, and the photo shown there. Others stay compact for dragging.
+  const [editing, setEditing] = useState({ post: null, photo: null });
+  // Photos ticked in the tray, which then move together.
+  const [picked, setPicked] = useState([]);
   // One message at a time: { text, undo: the draft to go back to, copy: text to copy by hand }
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -136,14 +143,17 @@ function Planner({ collectionUrl, collection }) {
   const changePost = (id, fields) => change({
     ...latest.current, posts: latest.current.posts.map(post => (post.id === id ? { ...post, ...fields } : post)),
   });
-  const move = (name, target) => {
-    const next = movePhoto(latest.current, name, target);
-    if (next === latest.current) { setNotice({ text: `A post holds up to ${MAX_PHOTOS} photos.` }); return; }
+  const unused = useMemo(() => unusedPhotos(draft, names), [draft, names]);
+  const together = name => (picked.includes(name) ? unused.filter(other => picked.includes(other)) : [name]);
+  const move = (moving, target) => {
+    if (target.post === 'unused' && moving.every(name => unused.includes(name))) return;
+    const next = movePhotos(latest.current, moving, target);
     change(next);
-    const post = next.posts.find(({ photos }) => photos.includes(name));
-    if (post) setSelected(previous => ({ ...previous, [post.id]: name }));
+    setPicked([]);
+    const post = next.posts.find(({ id }) => id === target.post);
+    if (post && !moving.every(name => post.photos.includes(name))) setNotice({ text: `A post holds up to ${MAX_PHOTOS} photos.` });
   };
-  const [drag, startDrag] = useDragPhoto(move);
+  const [drag, startDrag] = useDragPhoto((name, target) => move(together(name), target));
   const over = drag && drag.target ? drag.target.post : null;
 
   const swapPosts = (index, other) => {
@@ -174,14 +184,13 @@ function Planner({ collectionUrl, collection }) {
     } catch (error) { setNotice({ text: 'Copy this text:', copy: text }); }
   };
 
-  const unused = useMemo(() => unusedPhotos(draft, names), [draft, names]);
   const thumb = (name, index, area, ratio, isSelected, onSelect) => {
     const size = sizeOf(name);
     const shape = ratio || size[0] / size[1];
     const target = drag && drag.target && drag.target.post === area.id ? drag.target.index : -1;
     const marker = target === index ? 'before' : target === area.photos.length && index === target - 1 ? 'after' : undefined;
     return (
-      <Thumb key={name} type="button" data-photo={name} data-lifted={Boolean(drag && drag.name === name)} data-marker={marker}
+      <Thumb key={name} type="button" data-photo={name} data-lifted={Boolean(drag && together(drag.name).includes(name))} data-marker={marker}
         aria-pressed={isSelected} aria-label={`Photograph ${names.indexOf(name) + 1}`} style={{ width: thumbHeight * shape }}
         onPointerDown={startDrag(name)} onClick={onSelect}>
         <CroppedPhoto name={name} folder={folder} size={size} displayWidth={thumbHeight * shape}
@@ -189,16 +198,16 @@ function Planner({ collectionUrl, collection }) {
       </Thumb>
     );
   };
-  const moveSelect = (name, from) => (
-    <MoveSelect aria-label={`Move photograph ${names.indexOf(name) + 1}`} value=""
-      onChange={event => move(name, { post: event.target.value })}>
+  const moveSelect = (moving, from) => (
+    <MoveSelect aria-label={moving.length === 1 ? `Move photograph ${names.indexOf(moving[0]) + 1}` : 'Move selected photographs'} value=""
+      onChange={event => move(moving, { post: event.target.value })}>
       <option value="" disabled>Move to…</option>
       {draft.posts.map((post, index) => post.id !== from && <option key={post.id} value={post.id}>Post {index + 1}</option>)}
       <option value="new">New post</option>
       {from !== 'unused' && <option value="unused">Not used</option>}
     </MoveSelect>
   );
-  const pickedUnused = unused.includes(selected.unused) ? selected.unused : null;
+  const pickedUnused = unused.filter(name => picked.includes(name));
 
   return (
     <Shell>
@@ -206,7 +215,7 @@ function Planner({ collectionUrl, collection }) {
       <Bar>
         <BackLink to={`/photos/${collectionUrl}`}>← {collection.title}</BackLink>
         <h1>Instagram posts</h1>
-        <button type="button" onClick={() => change(startingDraft(names, sizeOf), 'Started over.')}>Start over</button>
+        <button type="button" onClick={() => change(startingDraft(), 'Started over.')}>Start over</button>
         <button type="button" aria-expanded={loading} onClick={() => setLoading(!loading)}>Load a plan</button>
         <Primary type="button" onClick={copy}>Copy plan</Primary>
       </Bar>
@@ -237,50 +246,66 @@ function Planner({ collectionUrl, collection }) {
         </Loader>
       )}
 
+      <Section data-post="unused" data-over={over === 'unused'} aria-label="Photos">
+        <header>
+          <h2>{unused.length === names.length ? 'Photos' : 'Not used yet'}</h2>
+          <small>{pickedUnused.length ? `${pickedUnused.length} selected` : unused.length ? count(unused.length) : ''}</small>
+          {pickedUnused.length ? moveSelect(pickedUnused, 'unused') : null}
+          {unused.length > 0 && <button type="button" onClick={() => setPicked(pickedUnused.length === unused.length ? [] : unused)}>{pickedUnused.length === unused.length ? 'Select none' : 'Select all'}</button>}
+          {unused.length > 1 && <button type="button" onClick={() => change(splitByShape(draft, names, sizeOf), 'Split into vertical and horizontal posts.')}>Split by shape</button>}
+        </header>
+        <Strip>
+          {unused.length ? unused.map((name, index) => thumb(name, index, { id: 'unused', photos: unused }, null, pickedUnused.includes(name),
+            () => setPicked(picked.includes(name) ? picked.filter(other => other !== name) : [...pickedUnused, name])))
+            : <p>Every photo is in a post. Drag one back here to leave it out.</p>}
+        </Strip>
+      </Section>
+
       {draft.posts.map((post, index) => {
         const ratio = frameRatio(post, sizeOf);
-        const name = post.photos.includes(selected[post.id]) ? selected[post.id] : post.photos[0];
+        const isOpen = editing.post === post.id && post.photos.length > 0;
+        const name = post.photos.includes(editing.photo) ? editing.photo : post.photos[0];
+        const edit = photo => setEditing({ post: post.id, photo });
         return (
           <Section key={post.id} data-post={post.id} data-over={over === post.id} aria-label={`Post ${index + 1}`}>
             <header>
               <h2>Post {index + 1}</h2>
-              <small>{count(post.photos.length)}</small>
+              <small>{count(post.photos.length)}{post.photos.length > 0 && !isOpen && ` · ${FRAMES.find(({ id }) => id === frameOf(post, sizeOf)).label} · ${post.caption.trim() || 'No caption yet'}`}</small>
+              {post.photos.length > 0 && <button type="button" aria-expanded={isOpen} onClick={() => (isOpen ? setEditing({ post: null, photo: null }) : edit(name))}>{isOpen ? 'Done' : 'Crop & caption'}</button>}
               <button type="button" disabled={!index} aria-label={`Move post ${index + 1} earlier`} onClick={() => swapPosts(index, index - 1)}>↑</button>
               <button type="button" disabled={index === draft.posts.length - 1} aria-label={`Move post ${index + 1} later`} onClick={() => swapPosts(index, index + 1)}>↓</button>
               <button type="button" onClick={() => change({ ...draft, posts: draft.posts.filter(({ id }) => id !== post.id) }, `Deleted post ${index + 1}.`)}>Delete</button>
             </header>
-            {!name ? <Strip><p>Drag photos here.</p></Strip> : (
+            <Strip>
+              {post.photos.length ? post.photos.map((photo, position) => thumb(photo, position, post, ratio, isOpen && photo === name, () => edit(photo)))
+                : <p>Drag photos here.</p>}
+            </Strip>
+            {isOpen && (
               <Columns>
                 <CropEditor key={name} name={name} folder={folder} size={sizeOf(name)} ratio={ratio} view={draft.views[name]}
                   label={`photograph ${names.indexOf(name) + 1}`}
                   onChange={view => change({ ...latest.current, views: { ...latest.current.views, [name]: view } })}>
-                  {moveSelect(name, post.id)}
+                  {moveSelect([name], post.id)}
                 </CropEditor>
-                <div>
-                  <Strip>
-                    {post.photos.map((photo, position) => thumb(photo, position, post, ratio, photo === name,
-                      () => setSelected({ ...selected, [post.id]: photo })))}
-                  </Strip>
-                  <Fields>
-                    <Frames role="group" aria-label="Shape">
-                      {FRAMES.map(({ id, label }) => (
-                        <button key={id} type="button" aria-pressed={post.frame === id} onClick={() => changePost(post.id, { frame: id })}>{label}</button>
-                      ))}
-                    </Frames>
-                    <label>
-                      <span>Caption <em data-over={post.caption.trim().length > CAPTION_LIMIT}>{post.caption.trim().length.toLocaleString()} / {CAPTION_LIMIT.toLocaleString()}</em></span>
-                      <textarea value={post.caption} onChange={event => changePost(post.id, { caption: event.target.value })} />
-                    </label>
-                    <label>
-                      <span>Location</span>
-                      <input type="text" value={post.location} placeholder="Seville, Spain" onChange={event => changePost(post.id, { location: event.target.value })} />
-                    </label>
-                    <label>
-                      <span>Anything else</span>
-                      <input type="text" value={post.notes} placeholder="Tag @someone, turn off comments…" onChange={event => changePost(post.id, { notes: event.target.value })} />
-                    </label>
-                  </Fields>
-                </div>
+                <Fields>
+                  <Frames role="group" aria-label="Shape">
+                    {FRAMES.map(({ id, label }) => (
+                      <button key={id} type="button" aria-pressed={frameOf(post, sizeOf) === id} onClick={() => changePost(post.id, { frame: id })}>{label}</button>
+                    ))}
+                  </Frames>
+                  <label>
+                    <span>Caption <em data-over={post.caption.trim().length > CAPTION_LIMIT}>{post.caption.trim().length.toLocaleString()} / {CAPTION_LIMIT.toLocaleString()}</em></span>
+                    <textarea value={post.caption} onChange={event => changePost(post.id, { caption: event.target.value })} />
+                  </label>
+                  <label>
+                    <span>Location</span>
+                    <input type="text" value={post.location} placeholder="Seville, Spain" onChange={event => changePost(post.id, { location: event.target.value })} />
+                  </label>
+                  <label>
+                    <span>Anything else</span>
+                    <input type="text" value={post.notes} placeholder="Tag @someone, turn off comments…" onChange={event => changePost(post.id, { notes: event.target.value })} />
+                  </label>
+                </Fields>
               </Columns>
             )}
           </Section>
@@ -290,17 +315,6 @@ function Planner({ collectionUrl, collection }) {
       <NewPost type="button" data-post="new" data-over={over === 'new'} onClick={() => change({ ...draft, posts: [...draft.posts, newPost()] })}>
         {drag ? 'Drop here to start a new post' : 'Add a post'}
       </NewPost>
-      <Section data-post="unused" data-over={over === 'unused'} aria-label="Not used">
-        <header>
-          <h2>Not used</h2>
-          <small>{unused.length ? count(unused.length) : ''}</small>
-          {pickedUnused && moveSelect(pickedUnused, 'unused')}
-        </header>
-        <Strip>
-          {unused.length ? unused.map((name, index) => thumb(name, index, { id: 'unused', photos: unused }, null, name === pickedUnused,
-            () => setSelected({ ...selected, unused: name }))) : <p>Drag a photo here to leave it out.</p>}
-        </Strip>
-      </Section>
 
       {drag && (() => {
         const size = sizeOf(drag.name);
@@ -308,6 +322,7 @@ function Planner({ collectionUrl, collection }) {
         return (
           <Ghost style={{ width, height: width * size[1] / size[0], transform: `translate(${drag.x + 14}px, ${drag.y + 16}px)` }}>
             <CroppedPhoto name={drag.name} folder={folder} size={size} displayWidth={width} crop={{ x: 0, y: 0, width: size[0], height: size[1] }} />
+            {together(drag.name).length > 1 && <b>{together(drag.name).length}</b>}
           </Ghost>
         );
       })()}

@@ -3,6 +3,7 @@
 // skill reads this format, so bump `version` there and here together.
 //
 // draft: { posts: [{ id, frame, caption, location, notes, photos: [name] }], views: { name: view } }
+// frame: a FRAMES id, or '' until one is chosen, which picks a shape that suits the photos.
 // view:  { x, y, zoom }: the crop's centre as a share of the photo, and 1 = as much as fits.
 
 export const ACCOUNT = 'snapping.bee';
@@ -26,13 +27,23 @@ export const centered = { x: .5, y: .5, zoom: 1 };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const makeId = () => Math.random().toString(36).slice(2, 8);
 
-export function newPost(photos = [], frame = 'original') {
+export function newPost(photos = [], frame = '') {
   return { id: makeId(), frame, caption: '', location: '', notes: '', photos };
 }
 
 // sizeOf(name) returns [width, height] in pixels throughout.
+const isTall = ([width, height]) => width <= height;
+
+export function frameOf(post, sizeOf) {
+  if (post.frame) return post.frame;
+  const tall = post.photos.filter(name => isTall(sizeOf(name))).length;
+  if (!tall) return 'original';
+  return tall === post.photos.length ? '4:5' : '1:1';
+}
+
 export function frameRatio(post, sizeOf) {
-  const { ratio } = FRAMES.find(({ id }) => id === post.frame) || FRAMES[0];
+  const frame = frameOf(post, sizeOf);
+  const { ratio } = FRAMES.find(({ id }) => id === frame) || FRAMES[0];
   if (ratio) return ratio;
   if (!post.photos.length) return 1;
   const [width, height] = sizeOf(post.photos[0]);
@@ -76,16 +87,20 @@ export function viewOf(crop, size, ratio) {
   }, size, ratio);
 }
 
-// Verticals and horizontals look better apart, so begin with one post of each.
-export function startingDraft(names, sizeOf) {
-  const isTall = name => { const [width, height] = sizeOf(name); return width <= height; };
-  const groups = [[names.filter(isTall), '4:5'], [names.filter(name => !isTall(name)), 'original']];
-  if (names.length && !isTall(names[0])) groups.reverse();
-  const posts = [];
-  groups.forEach(([group, frame]) => {
-    for (let start = 0; start < group.length; start += MAX_PHOTOS) posts.push(newPost(group.slice(start, start + MAX_PHOTOS), frame));
+// Grouping is the person's call: every photo starts out unused, beside one empty post.
+export const startingDraft = () => ({ posts: [newPost()], views: {} });
+
+// A shortcut that sorts unused photos into new posts, verticals apart from horizontals.
+export function splitByShape(draft, names, sizeOf) {
+  const unused = unusedPhotos(draft, names);
+  const tall = unused.filter(name => isTall(sizeOf(name)));
+  const groups = [tall, unused.filter(name => !tall.includes(name))];
+  if (unused.length && !tall.includes(unused[0])) groups.reverse();
+  const posts = draft.posts.filter(post => post.photos.length || post.caption || post.location || post.notes);
+  groups.forEach(group => {
+    for (let start = 0; start < group.length; start += MAX_PHOTOS) posts.push(newPost(group.slice(start, start + MAX_PHOTOS)));
   });
-  return { posts, views: {} };
+  return { ...draft, posts };
 }
 
 export const unusedPhotos = (draft, names) => names.filter(name => !draft.posts.some(post => post.photos.includes(name)));
@@ -106,6 +121,16 @@ export function movePhoto(draft, name, { post: targetId, index = Infinity }) {
   return { ...draft, posts };
 }
 
+// Moves several photos together, keeping their order. Stops at a full post.
+export function movePhotos(draft, names, { post, index = Infinity }) {
+  let target = post;
+  return names.reduce((current, name, moved) => {
+    const next = movePhoto(current, name, { post: target, index: index + moved });
+    if (target === 'new') target = next.posts[next.posts.length - 1].id;
+    return next;
+  }, draft);
+}
+
 export function toPlan(draft, collectionUrl, collection, sizeOf) {
   return {
     about: 'Instagram plan from alanbi.com. To post it, follow the "instagram" skill in the alankbi/photography repository.',
@@ -119,7 +144,7 @@ export function toPlan(draft, collectionUrl, collection, sizeOf) {
       const ratio = frameRatio(post, sizeOf);
       return {
         id: post.id,
-        frame: post.frame,
+        frame: frameOf(post, sizeOf),
         output: { width: OUTPUT_WIDTH, height: Math.round(OUTPUT_WIDTH / ratio) },
         caption: post.caption.trim(),
         location: post.location.trim(),
@@ -141,7 +166,7 @@ export function cleanDraft(draft, names) {
   return {
     posts: draft.posts.map(post => ({
       id: text(post.id) || makeId(),
-      frame: FRAMES.some(({ id }) => id === post.frame) ? post.frame : 'original',
+      frame: FRAMES.some(({ id }) => id === post.frame) ? post.frame : '',
       caption: text(post.caption),
       location: text(post.location),
       notes: text(post.notes),
