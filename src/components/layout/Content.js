@@ -13,6 +13,9 @@ import BlogPage from './BlogPage';
 import PhotosPage from './PhotosPage';
 
 
+// A private tool, so visitors don't download it with the site.
+const InstagramPage = React.lazy(() => import('./InstagramPage'));
+
 const fade = { exit: 140, enter: 180 };
 
 const StyledContent = styled.div`
@@ -45,6 +48,9 @@ function RoutePage({ location }) {
         )} />
         <Route exact path="/software" component={Projects} />
         <Route path="/software/:project" component={ProjectPage} />
+        <Route path="/photos/:collectionUrl+/instagram" render={props => (
+          <React.Suspense fallback={null}><InstagramPage {...props} /></React.Suspense>
+        )} />
         <Route path="/photos/:collectionUrl+" component={PhotosPage} />
         <Route path="/blog/:blog+" component={BlogPage} />
         <Route component={NotFound} />

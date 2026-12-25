@@ -21,9 +21,14 @@ export function getPhotoSizes(box) {
   return box ? `${Math.ceil(box.width)}px` : '50vw';
 }
 
-// Width / height as displayed in the grids. Sizes come from `npm run photo-sizes`.
+// [width, height] in pixels of the uploaded photo. Sizes come from `npm run photo-sizes`.
+export function getPhotoSize(imageName, imageFolder) {
+  return photoSizes[`${imageFolder}/${imageName}`] || [3000, 2000];
+}
+
+// Width / height as displayed in the grids.
 export function getPhotoRatio(imageName, imageFolder, cover = false) {
-  const [width, height] = photoSizes[`${imageFolder}/${imageName}`] || [3, 2];
+  const [width, height] = getPhotoSize(imageName, imageFolder);
   return cover ? Math.min(coverRatio, width / height) : width / height;
 }
 
